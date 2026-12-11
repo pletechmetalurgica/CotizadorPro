@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pletech | Cotizador</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="secciones.css" />
+  </head>
+
+  <body>
+    <div class="cotizador">
+      <header class="header">
+        <div class="logo"><img src="img/logo.png" alt="Pletech" /></div>
+        <div class="header-info">
+          <div class="empresa">DAKEU S.R.L. | Feline Pastre 2135, Hurlingham</div>
+          <div class="header-actions">
+            <button class="btn blue" id="btn-historial" type="button" disabled>📋 Historial</button>
+            <button class="btn gray" id="btn-limpiar" type="button">🧹 Limpiar</button>
+            <a class="btn dark" id="btn-admin" href="admin.html" hidden>✏️ Editar tarifas</a>
+          </div>
+        </div>
+      </header>
+
+      <nav class="seccion-nav" aria-label="Secciones del presupuesto">
+        <button type="button" class="nav-item activa" data-ir="cliente">1 · Cliente</button>
+        <button type="button" class="nav-item" data-ir="pieza">2 · Pieza</button>
+        <button type="button" class="nav-item" data-ir="envio">3 · Envío</button>
+        <button type="button" class="nav-item" data-ir="embalaje">4 · Embalaje</button>
+        <button type="button" class="nav-item" data-ir="ajuste">5 · Descuento y ajuste</button>
+        <button type="button" class="nav-item" data-ir="resumen">6 · Resumen</button>
+      </nav>
+
+      <!-- 1. CLIENTE Y EMISIÓN -->
+      <section class="seccion activa" data-seccion="cliente">
+        <h3>Datos del cliente</h3>
+        <div class="cot-row">
+          <div class="cot-field">
+            <label for="cli-cuit">CUIT / CUIL / DNI</label>
+            <input id="cli-cuit" placeholder="Ej: 30718403029" />
+          </div>
+          <div class="cot-field">
+            <label for="cli-nombre">Razón social / nombre *</label>
+            <input id="cli-nombre" placeholder="Ej: Juan Pérez" />
+          </div>
+        </div>
+        <div class="cot-row">
+          <div class="cot-field">
+            <label for="cli-tel">Teléfono / WhatsApp</label>
+            <input id="cli-tel" placeholder="11 5103 8525" />
+          </div>
+          <div class="cot-field">
+            <label for="cli-email">Email</label>
+            <input id="cli-email" placeholder="cliente@empresa.com" />
+          </div>
+        </div>
+        <div class="cot-row">
+          <div class="cot-field">
+            <label for="cli-domicilio">Domicilio fiscal</label>
+            <input id="cli-domicilio" placeholder="Av. Corrientes 1234, CABA" />
+          </div>
+          <div class="cot-field">
+            <label for="cli-iva">Condición IVA</label>
+            <select id="cli-iva">
+              <option value="consumidor_final">Consumidor Final</option>
+              <option value="responsable_inscripto">Responsable Inscripto</option>
+              <option value="monotributo">Monotributo</option>
+              <option value="exento">Exento</option>
+            </select>
+          </div>
+        </div>
+
+        <h3>Emisión</h3>
+        <div class="cot-row">
+          <div class="cot-field">
+            <label for="vendedor-nombre">Vendedor</label>
+            <input id="vendedor-nombre" readonly />
+          </div>
+          <div class="cot-field">
+            <label for="fecha-vto">Vence el</label>
+            <input id="fecha-vto" type="date" />
+          </div>
+        </div>
+        <div class="cot-row">
+          <div class="cot-field">
+            <label for="medio-pago">Medio de pago</label>
+            <select id="medio-pago">
+              <option value="transferencia">Transferencia</option>
+              <option value="efectivo">Efectivo</option>
+              <option value="tarjeta_6">Tarjeta (6 cuotas)</option>
+              <option value="link_pago">Link de pago</option>
+            </select>
+          </div>
+          <div class="cot-field">
+            <label for="iva-modo">IVA de la cotización</label>
+            <select id="iva-modo">
+              <option value="general_21">IVA 21%</option>
+              <option value="reducido_10_5">IVA 10,5%</option>
+              <option value="sin_iva">Sin IVA</option>
+            </select>
+          </div>
+        </div>
+        <div class="cot-row">
+          <div class="cot-field highlight">
+            <label for="cuenta-cobro">🏦 Cuenta para recibir la transferencia</label>
+            <select id="cuenta-cobro">
+              <option>Cooperativa Cuenta DNI</option>
+              <option>Supervielle Santander</option>
+            </select>
+          </div>
+          <div class="cot-field">
+            <label for="cond-pago">Condición de pago</label>
+            <select id="cond-pago">
+              <option value="pago_total">Pago total</option>
+              <option value="sena">Seña</option>
+            </select>
+          </div>
+        </div>
+        <div class="cot-field">
+          <label for="plazo">Plazo de fabricación estimado</label>
+          <input id="plazo" value="7 a 10 días hábiles (por pintura)" />
+        </div>
+        <div class="cot-field">
+          <label for="observaciones">Observaciones</label>
+          <textarea id="observaciones" rows="2" placeholder="Ej: Trabajo sujeto a plano."></textarea>
+        </div>
+
+        <div class="seccion-pie">
+          <span></span>
+          <button type="button" class="btn blue" data-ir="pieza">Siguiente →</button>
+        </div>
+      </section>
+
+      <!-- 2. PIEZA -->
+      <section class="seccion" data-seccion="pieza">
+        <h3>Configuración de pieza</h3>
+        <div class="cot-field">
+          <label for="p-desc">Descripción del ítem</label>
+          <input id="p-desc" placeholder="Ej: Panel calado PA20" />
+        </div>
+        <div class="cot-row">
+          <div class="cot-field">
+            <label for="p-alto">Alto</label>
+            <input id="p-alto" type="number" value="100" min="1" />
+          </div>
+          <div class="cot-field">
+            <label for="p-ancho">Ancho</label>
+            <input id="p-ancho" type="number" value="60" min="1" />
+          </div>
+          <div class="cot-field">
+            <label for="p-unidad">Unidad</label>
+            <select id="p-unidad">
+              <option value="cm" selected>cm</option>
+              <option value="mm">mm</option>
+            </select>
+          </div>
+          <div class="cot-field">
+            <label for="p-cant">Cantidad</label>
+            <input id="p-cant" type="number" value="1" min="1" />
+          </div>
+        </div>
+        <div class="cot-row">
+          <div class="cot-field">
+            <label for="p-material">Material</label>
+            <select id="p-material"></select>
+          </div>
+          <div class="cot-field">
+            <label for="p-variante">Variante</label>
+            <select id="p-variante"></select>
+          </div>
+        </div>
+        <div class="cot-row">
+          <div class="cot-field">
+            <label for="p-calibre">Calibre / espesor</label>
+            <select id="p-calibre"></select>
+          </div>
+          <div class="cot-field">
+            <label for="p-origen">Origen del material</label>
+            <select id="p-origen">
+              <option value="pletech">Pletech aporta material</option>
+              <option value="cliente">Cliente aporta material</option>
+            </select>
+          </div>
+        </div>
+        <div class="cot-row">
+          <div class="cot-field">
+            <label for="p-servicio">Servicio CNC</label>
+            <select id="p-servicio">
+              <option value="corte">Corte láser CNC</option>
+              <option value="corte_plegado">Corte y plegado CNC</option>
+              <option value="plegado">Solo plegado CNC</option>
+            </select>
+          </div>
+          <div class="cot-field">
+            <label for="p-pintura">Pintura / acabado</label>
+            <select id="p-pintura">
+              <option value="ninguna">Chapa cruda (sin pintura)</option>
+              <option value="antioxido">Antióxido / soplete</option>
+              <option value="electrostatica">Electrostática polvo</option>
+            </select>
+          </div>
+        </div>
+        <div class="cot-field">
+          <label for="p-pintura-detalle">Detalle de acabado</label>
+          <input id="p-pintura-detalle" placeholder="Ej: RAL 7016, esmalte negro" />
+        </div>
+        <div class="cot-field">
+          <label for="p-detalles">Notas de fabricación (opcional)</label>
+          <input id="p-detalles" placeholder="Ej: plegado a 5 cm, perforar centro" />
+        </div>
+        <button type="button" id="btn-agregar" class="cot-btn">＋ Agregar pieza al pedido</button>
+
+        <h3>Piezas del pedido</h3>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Descripción</th>
+                <th>Material</th>
+                <th>Medidas</th>
+                <th>Tratamiento</th>
+                <th>Cant.</th>
+                <th>Subtotal neto</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="cot-tabla-body">
+              <tr><td colspan="7">No hay piezas cargadas.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="seccion-pie">
+          <button type="button" class="btn gray" data-ir="cliente">← Anterior</button>
+          <button type="button" class="btn blue" data-ir="envio">Siguiente →</button>
+        </div>
+      </section>
+
+      <!-- 3. ENVÍO -->
+      <section class="seccion" data-seccion="envio">
+        <h3>Entrega y envío</h3>
+        <div class="cot-field">
+          <label for="env-tarifa">Tipo de envío</label>
+          <select id="env-tarifa"></select>
+        </div>
+        <div class="cot-field">
+          <label for="env-monto">Costo de envío a cobrar</label>
+          <input id="env-monto" type="number" value="0" min="0" />
+          <small>Retiro en fábrica no tiene costo. Para el resto, cargá el monto a mano.</small>
+        </div>
+
+        <div class="seccion-pie">
+          <button type="button" class="btn gray" data-ir="pieza">← Anterior</button>
+          <button type="button" class="btn blue" data-ir="embalaje">Siguiente →</button>
+        </div>
+      </section>
+
+      <!-- 4. EMBALAJE -->
+      <section class="seccion" data-seccion="embalaje">
+        <h3>Embalaje y palet</h3>
+        <p class="ayuda">
+          El palet se calcula solo cuando una pieza supera el umbral de tamaño.
+          Marcá la casilla para forzarlo.
+        </p>
+        <div class="cot-field">
+          <label>
+            <input id="palet-manual" type="checkbox" />
+            Requiere palet (forzar)
+          </label>
+        </div>
+        <div id="palet-aviso" class="aviso"></div>
+
+        <div class="seccion-pie">
+          <button type="button" class="btn gray" data-ir="envio">← Anterior</button>
+          <button type="button" class="btn blue" data-ir="ajuste">Siguiente →</button>
+        </div>
+      </section>
+
+      <!-- 5. DESCUENTO Y AJUSTE -->
+      <section class="seccion" data-seccion="ajuste">
+        <h3>Descuento y ajuste</h3>
+        <div class="cot-row">
+          <div class="cot-field">
+            <label for="desc-valor">Descuento comercial</label>
+            <input id="desc-valor" type="number" value="0" min="0" />
+          </div>
+          <div class="cot-field">
+            <label for="desc-tipo">Tipo</label>
+            <select id="desc-tipo">
+              <option value="importe">$ Importe</option>
+              <option value="porcentaje">% Porcentaje</option>
+            </select>
+          </div>
+        </div>
+        <small>Se descuenta sobre el neto, antes del IVA.</small>
+
+        <div class="cot-row" style="margin-top:14px">
+          <div class="cot-field">
+            <label for="aj-valor">Ajuste final</label>
+            <input id="aj-valor" type="number" value="0" />
+          </div>
+          <div class="cot-field">
+            <label for="aj-tipo">Tipo</label>
+            <select id="aj-tipo">
+              <option value="importe">$ Importe</option>
+              <option value="porcentaje">% Porcentaje</option>
+            </select>
+          </div>
+        </div>
+        <small>Se aplica sobre IVA + envío. Negativo resta, positivo suma.</small>
+
+        <div class="seccion-pie">
+          <button type="button" class="btn gray" data-ir="embalaje">← Anterior</button>
+          <button type="button" class="btn blue" data-ir="resumen">Siguiente →</button>
+        </div>
+      </section>
+
+      <!-- 6. RESUMEN Y ACCIONES -->
+      <section class="seccion" data-seccion="resumen">
+        <h3>Resumen</h3>
+        <div class="totals">
+          <div class="subtotal">
+            <span>Subtotal <b id="res-subtotal">$0</b></span>
+            <span>Palet <b id="res-palet">$0</b></span>
+            <span>Envío <b id="res-envio">$0</b></span>
+            <span>IVA <b id="res-iva">$0</b></span>
+            <span>Descuento <b id="res-desc">$0</b></span>
+            <span>Ajuste <b id="res-aj">$0</b></span>
+            <span>TOTAL <b id="res-total">$0</b></span>
+          </div>
+          <div class="grand-total">
+            <div>MEDIO DE PAGO</div>
+            <div id="res-medio">—</div>
+            <strong id="res-total-grande">$0</strong>
+          </div>
+        </div>
+
+        <div class="acciones">
+          <button type="button" class="action action-gray" id="btn-guardar">💾 Guardar<br />en historial</button>
+          <button type="button" class="action action-dark" id="btn-imprimir" disabled>🖨 Imprimir</button>
+          <button type="button" class="action action-green" id="btn-whatsapp" disabled>📲 Enviar<br />a WhatsApp</button>
+          <button type="button" class="action action-blue" disabled title="Próximamente">📄 Descargar<br />PDF</button>
+          <button type="button" class="action action-blue" disabled title="Próximamente">🛠 Orden<br />de trabajo</button>
+        </div>
+
+        <div class="seccion-pie">
+          <button type="button" class="btn gray" data-ir="ajuste">← Anterior</button>
+          <span></span>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

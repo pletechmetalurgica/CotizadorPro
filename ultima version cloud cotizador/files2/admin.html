@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pletech | Administración</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <main class="admin-page">
+      <header class="admin-header">
+        <img src="img/logo.png" alt="Pletech" />
+        <h1>Administración</h1>
+        <a href="index.html">← Volver al cotizador</a>
+      </header>
+
+      <nav class="tabs" aria-label="Secciones de administración">
+        <button class="tab active" type="button" data-tab="precios">Precios</button>
+        <button class="tab" type="button" data-tab="pesos">Pesos</button>
+        <button class="tab" type="button" data-tab="parametros">Parámetros</button>
+        <button class="tab" type="button" data-tab="vendedores">Vendedores</button>
+        <button class="tab" type="button" data-tab="historial">Historial</button>
+        <button class="tab" type="button" data-tab="ventas">Ventas</button>
+        <button class="tab" type="button" data-tab="clientes">Clientes</button>
+      </nav>
+
+      <section class="panel active" id="precios">
+        <h2>Precios</h2>
+        <div id="contenido-precios"></div>
+      </section>
+
+      <section class="panel" id="pesos">
+        <h2>Pesos</h2>
+        <div id="contenido-pesos"></div>
+      </section>
+
+      <section class="panel" id="parametros">
+        <h2>Parámetros</h2>
+        <div id="contenido-parametros"></div>
+      </section>
+
+      <section class="panel" id="vendedores">
+        <h2>Vendedores</h2>
+        <div id="contenido-vendedores"></div>
+      </section>
+
+      <section class="panel" id="historial">
+        <h2>Historial</h2>
+        <div class="filters">
+          <label>Desde <input id="hist-desde" type="date" /></label>
+          <label>Hasta <input id="hist-hasta" type="date" /></label>
+          <label>Vendedor <input id="hist-vendedor" type="text" /></label>
+          <label>Estado
+            <select id="hist-estado">
+              <option value="">Todos</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="en_proceso">En proceso</option>
+              <option value="terminado">Terminado</option>
+              <option value="vendido">Vendido</option>
+              <option value="anulado">Anulado</option>
+            </select>
+          </label>
+          <label>Cliente o CUIT <input id="hist-texto" type="text" /></label>
+          <button class="primary" id="hist-buscar" type="button">Buscar</button>
+        </div>
+        <div id="contenido-historial"></div>
+      </section>
+
+      <section class="panel" id="ventas">
+        <h2>Ventas</h2>
+        <div class="filters">
+          <label>Desde <input id="ventas-desde" type="date" /></label>
+          <label>Hasta <input id="ventas-hasta" type="date" /></label>
+          <button class="primary" id="ventas-actualizar" type="button">Actualizar</button>
+        </div>
+        <div id="contenido-ventas"></div>
+      </section>
+
+      <section class="panel" id="clientes">
+        <h2>Clientes</h2>
+        <div id="contenido-clientes"></div>
+      </section>
+    </main>
+    <script type="module" src="admin.js"></script>
+  </body>
+</html>
