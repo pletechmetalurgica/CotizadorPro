@@ -60,11 +60,8 @@ export const api = {
       p_manual: manual,
     }),
 
-  guardarPresupuesto: (token, datos) =>
-    rpc("guardar_presupuesto_cotizador", {
-      p_token: token,
-      p_datos: datos,
-    }),
+  guardarPresupuesto: (token, datos, id = null) =>
+    rpc("guardar_presupuesto_cotizador", { p_token: token, p_datos: datos, p_id: id }),
 
   esAdmin: (token) => rpc("es_admin_cotizador", { p_token: token }),
 
@@ -116,4 +113,28 @@ export const api = {
     }),
 
   adminClientes: (token) => rpc("admin_clientes", { p_token: token }),
+
+  listarVendedoresLogin: () => rpc("listar_vendedores_login", {}),
+
+  listarCuentas: (token) => rpc("listar_cuentas_cotizador", { p_token: token }),
+
+  misPresupuestos: (token, buscar = "") =>
+    rpc("mis_presupuestos", { p_token: token, p_buscar: buscar }),
+
+  cambiarEstadoPresupuesto: (token, id, estado, pago = {}) =>
+    rpc("cambiar_estado_presupuesto", {
+      p_token: token, p_id: id, p_estado: estado,
+      p_pago_estado: pago.estado ?? null,
+      p_pago_monto: pago.monto ?? null,
+      p_pago_medio: pago.medio ?? null,
+    }),
+
+  buscarClienteTelefono: (token, telefono) =>
+    rpc("buscar_cliente_telefono", { p_token: token, p_telefono: telefono }),
+
+  registrarEnvio: (token, id, medio) =>
+    rpc("registrar_envio", { p_token: token, p_id: id, p_medio: medio }),
+
+  detalleHistorial: (token, id) =>
+    rpc("detalle_presupuesto", { p_token: token, p_id: id }),
 };

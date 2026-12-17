@@ -1,16 +1,6 @@
 import { api } from "./api.js";
 import { sesion } from "./sesion.js";
 
-// Lista de vendedores activos. Para agregar uno nuevo: crear_vendedor() en SQL y sumarlo acá.
-const VENDEDORES = [
-  { usuario: "kevin", nombre: "Kevin" },
-  { usuario: "marce", nombre: "Marce" },
-  { usuario: "romi",  nombre: "Romi" },
-  { usuario: "rodrigo", nombre: "Rodrigo" },
-  { usuario: "pablo", nombre: "Pablo" },
-  { usuario: "nico",  nombre: "Nico" },
-];
-
 export function mostrarLogin(alIngresar) {
   if (document.getElementById("pletech-login")) return;
 
@@ -25,7 +15,7 @@ export function mostrarLogin(alIngresar) {
       <h2>Ingreso de vendedor</h2>
       <label for="login-usuario">Usuario</label>
       <select id="login-usuario" style="width:100%;height:auto;padding:12px;margin:8px 0">
-        ${VENDEDORES.map((v) => `<option value="${v.usuario}">${v.nombre}</option>`).join("")}
+        <option value="">Cargando...</option>
       </select>
       <label for="login-password">Contraseña</label>
       <input id="login-password" type="password" placeholder="Ingresá tu contraseña"
@@ -38,6 +28,7 @@ export function mostrarLogin(alIngresar) {
     </div>`;
 
   document.body.appendChild(modal);
+  cargarVendedores();
 
   const boton = document.getElementById("login-ingresar");
   const error = document.getElementById("login-error");
@@ -46,6 +37,11 @@ export function mostrarLogin(alIngresar) {
   async function ingresar() {
     const usuario = document.getElementById("login-usuario").value;
     const clave = password.value;
+
+    if (!usuario) {
+      error.textContent = "Esperá a que cargue la lista de vendedores.";
+      return;
+    }
 
     if (!clave) {
       error.textContent = "Ingresá tu contraseña.";
@@ -73,4 +69,23 @@ export function mostrarLogin(alIngresar) {
     if (e.key === "Enter") ingresar();
   });
   password.focus();
+}
+
+async function cargarVendedores() {
+  const select = document.getElementById("login-usuario");
+  const boton = document.getElementById("login-ingresar");
+  try {
+    const lista = await api.listarVendedoresLogin();
+    if (!lista.length) {
+      select.replaceChildren(new Option("Sin vendedores activos", ""));
+      boton.disabled = true;
+      return;
+    }
+    select.replaceChildren(
+      ...lista.map((v) => new Option(v.nombre, v.usuario))
+    );
+  } catch (e) {
+    select.replaceChildren(new Option("No se pudo cargar la lista", ""));
+    boton.disabled = true;
+  }
 }

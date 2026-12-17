@@ -3,7 +3,10 @@
 // donde se elige "Guardar como PDF".
 import { estado } from "./estado.js";
 import { calcularTotales, refrescarPalet } from "./resumen.js";
-import { EMPRESA, CUENTAS } from "./datos_empresa.js";
+import { EMPRESA } from "./datos_empresa.js";
+import { asegurarGuardado } from "./guardar.js";
+import { api } from "./api.js";
+import { sesion } from "./sesion.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -94,12 +97,17 @@ function lineasTotales(t, subtotalPiezas, medioTexto) {
 
 function bloqueBancario(medio) {
   if (medio !== "transferencia") return "";
-  const cuenta = CUENTAS[$("cuenta-cobro").value];
-  if (!cuenta) return "";
-  return `
-    <div>Banco: ${esc(cuenta.banco)}</div>
-    <div>Cuenta: ${esc(cuenta.cuenta)}</div>
-    <div>CBU: ${esc(cuenta.cbu)}</div>`;
+  const c = (estado.cuentas || []).find((x) => x.clave === $("cuenta-cobro").value);
+  if (!c) return "";
+  const filas = [
+    [c.tipo === "billetera" ? "Billetera" : "Banco", c.banco],
+    ["Titular", c.titular],
+    ["CUIT", c.cuit],
+    ["Cuenta", c.cuenta],
+    [c.tipo === "billetera" ? "CVU" : "CBU", c.cbu],
+    ["Alias", c.alias],
+  ].filter(([, valor]) => valor);
+  return filas.map(([k, v]) => `<div>${esc(k)}: ${esc(v)}</div>`).join("");
 }
 
 const ESTILOS = `
@@ -219,22 +227,43 @@ function documentoHTML(d) {
 </html>`;
 }
 
-export async function imprimirPresupuesto() {
+export async function imprimirPresupuesto(medio = "imprimir") {
   if (!estado.piezas.length) {
     alert("Agregá al menos una pieza antes de imprimir.");
+    return;
+  }
+
+  // Se abre la ventana antes de hablar con el servidor, para que el navegador no la bloquee.
+  const ventana = window.open("", "_blank");
+  if (!ventana) {
+    alert("El navegador bloqueó la ventana. Permití ventanas emergentes para este sitio.");
+    return;
+  }
+
+  let guardado;
+  try {
+    guardado = await asegurarGuardado();
+    if (!guardado) {
+      ventana.close();
+      return;
+    }
+    await api.registrarEnvio(sesion.obtener().token, guardado.id, medio);
+  } catch (e) {
+    ventana.close();
+    alert(e.message);
     return;
   }
 
   await refrescarPalet();
   const t = calcularTotales();
   const subtotalPiezas = estado.piezas.reduce((s, p) => s + p.precioUnit * p.cantidad, 0);
-  const medio = $("medio-pago").value;
+  const medioPago = $("medio-pago").value;
   const medioTexto = $("medio-pago").selectedOptions[0]?.text ?? "";
   const ivaTexto = IVA_TEXTO[$("iva-modo").value] ?? "21%";
 
   const datos = {
     logo: new URL("img/logo.png", window.location.href).href,
-    numero: "—",
+    numero: guardado.numero,
     emision: hoyTexto(),
     vencimiento: fechaTexto($("fecha-vto").value),
     vendedor: $("vendedor-nombre").value,
@@ -249,14 +278,8 @@ export async function imprimirPresupuesto() {
     totales: lineasTotales(t, subtotalPiezas, medioTexto),
     medio: medioTexto,
     ivaTexto,
-    bancario: bloqueBancario(medio),
+    bancario: bloqueBancario(medioPago),
   };
-
-  const ventana = window.open("", "_blank");
-  if (!ventana) {
-    alert("El navegador bloqueó la ventana. Permití ventanas emergentes para este sitio.");
-    return;
-  }
 
   ventana.document.open();
   ventana.document.write(documentoHTML(datos));
@@ -266,5 +289,10 @@ export async function imprimirPresupuesto() {
 
 export function iniciarImpresion() {
   $("btn-imprimir").disabled = false;
-  $("btn-imprimir").addEventListener("click", imprimirPresupuesto);
+  $("btn-imprimir").addEventListener("click", () => imprimirPresupuesto("imprimir"));
+  const descargar = $("btn-descargar");
+  if (descargar) {
+    descargar.disabled = false;
+    descargar.addEventListener("click", () => imprimirPresupuesto("pdf"));
+  }
 }

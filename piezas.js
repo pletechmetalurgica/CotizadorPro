@@ -184,6 +184,8 @@ function limpiarPiezas() {
   if (!estado.piezas.length) return;
   if (!confirm("¿Borrar todas las piezas del presupuesto?")) return;
   estado.piezas = [];
+  estado.presupuestoId = null;
+  estado.folio = null;
   renderizarPiezas();
   actualizarTotales();
 }

@@ -48,24 +48,41 @@ function construirDatos() {
   };
 }
 
-async function guardarPresupuesto() {
-  const boton = $("btn-guardar");
-
+export async function asegurarGuardado() {
   if (!estado.piezas.length) {
     alert("Agregá al menos una pieza antes de guardar.");
-    return;
+    return null;
   }
   if (!$("cli-nombre").value.trim()) {
     alert("Completá el nombre o razón social del cliente.");
-    return;
+    return null;
+  }
+  if ($("cli-tel").value.replace(/\D/g, "").length < 8) {
+    alert("Cargá el teléfono del cliente (al menos 8 números). Es obligatorio para guardar, imprimir y enviar.");
+    $("cli-tel").focus();
+    return null;
   }
 
+  const r = await api.guardarPresupuesto(
+    sesion.obtener().token,
+    construirDatos(),
+    estado.presupuestoId ?? null
+  );
+  estado.presupuestoId = r.id;
+  estado.folio = r.folio_texto;
+  return r;
+}
+
+async function guardarPresupuesto() {
+  const boton = $("btn-guardar");
   boton.disabled = true;
   try {
-    const r = await api.guardarPresupuesto(sesion.obtener().token, construirDatos());
-    alert(
-      `Presupuesto ${r.folio_texto} guardado. Total: $${Math.round(r.total).toLocaleString("es-AR")}`
-    );
+    const r = await asegurarGuardado();
+    if (r) {
+      alert(
+        `Presupuesto ${r.numero} guardado. Total: $${Math.round(r.total).toLocaleString("es-AR")}`
+      );
+    }
   } catch (e) {
     alert(e.message);
   } finally {

@@ -1,6 +1,9 @@
 // Envío por WhatsApp mediante enlace wa.me. No envía solo: el vendedor aprieta enviar.
 // No adjunta el PDF y no guarda la conversación.
 import { estado } from "./estado.js";
+import { asegurarGuardado } from "./guardar.js";
+import { api } from "./api.js";
+import { sesion } from "./sesion.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -46,7 +49,7 @@ function lineaPieza(p) {
   return "• " + partes.join(" - ");
 }
 
-function armarMensaje() {
+function armarMensaje(folio) {
   const nombre = $("cli-nombre").value.trim();
   const total = $("res-total-grande").textContent;
   const vendedor = $("vendedor-nombre").value.trim();
@@ -54,7 +57,7 @@ function armarMensaje() {
   const detalle = estado.piezas.map(lineaPieza).join("\n");
 
   return [
-    "Te paso el detalle de tu presupuesto:",
+    `Te paso el detalle del presupuesto ${folio}:`,
     "",
     detalle,
     "",
@@ -64,24 +67,58 @@ function armarMensaje() {
   ].join("\n");
 }
 
-function enviarPorWhatsapp() {
-  if (!estado.piezas.length) {
-    alert("Agregá al menos una pieza antes de enviar.");
-    return;
-  }
-
+async function enviarPorWhatsapp() {
   const telefono = normalizarTelefonoAR($("cli-tel").value);
   if (!telefono) {
     alert("Cargá el teléfono del cliente.");
     return;
   }
 
-  const url = `https://wa.me/${telefono}?text=${encodeURIComponent(armarMensaje())}`;
-  window.open(url, "_blank", "noopener");
+  // Se abre la ventana antes de hablar con el servidor, para que el navegador no la bloquee.
+  const ventana = window.open("", "_blank");
+  if (!ventana) {
+    alert("El navegador bloqueó la ventana. Permití ventanas emergentes para este sitio.");
+    return;
+  }
+
+  let guardado;
+  try {
+    guardado = await asegurarGuardado();
+    if (!guardado) {
+      ventana.close();
+      return;
+    }
+    await api.registrarEnvio(sesion.obtener().token, guardado.id, "whatsapp");
+  } catch (e) {
+    ventana.close();
+    alert(e.message);
+    return;
+  }
+
+  ventana.location.href =
+    `https://wa.me/${telefono}?text=${encodeURIComponent(armarMensaje(guardado.numero))}`;
 }
 
 export function iniciarWhatsapp() {
   const boton = $("btn-whatsapp");
   boton.disabled = false;
   boton.addEventListener("click", enviarPorWhatsapp);
+
+  const otro = document.createElement("button");
+  otro.type = "button";
+  otro.className = boton.className;
+  otro.textContent = "📨 Enviado por otro medio";
+  otro.addEventListener("click", registrarOtroMedio);
+  boton.insertAdjacentElement("afterend", otro);
+}
+
+async function registrarOtroMedio() {
+  try {
+    const guardado = await asegurarGuardado();
+    if (!guardado) return;
+    await api.registrarEnvio(sesion.obtener().token, guardado.id, "otro");
+    alert(`Registrado: ${guardado.numero} enviado por otro medio.`);
+  } catch (e) {
+    alert(e.message);
+  }
 }

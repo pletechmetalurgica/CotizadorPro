@@ -9,6 +9,8 @@ import { iniciarWhatsapp } from "./whatsapp.js";
 import { iniciarImpresion } from "./imprimir.js";
 import { iniciarGuardado } from "./guardar.js";
 import { iniciarSecciones } from "./secciones.js";
+import { iniciarHistorial } from "./historial.js";
+import { iniciarAlertaTelefono } from "./alertas.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -17,6 +19,7 @@ async function iniciarApp(token, nombre) {
 
   try {
     estado.config = await api.configuracion(token);
+    estado.cuentas = await api.listarCuentas(token);
   } catch (e) {
     // Si la sesión venció o el token es inválido, volvemos al login.
     sesion.borrar();
@@ -26,6 +29,9 @@ async function iniciarApp(token, nombre) {
   }
 
   $("vendedor-nombre").value = nombre;
+  $("cuenta-cobro").replaceChildren(
+    ...estado.cuentas.map((c) => new Option(c.titulo, c.clave))
+  );
   api.esAdmin(token)
     .then((ok) => { $("btn-admin").hidden = !ok; })
     .catch((e) => console.error("No se pudo verificar el acceso de administrador:", e));
@@ -33,6 +39,8 @@ async function iniciarApp(token, nombre) {
   iniciarResumen();
   iniciarWhatsapp();
   iniciarImpresion();
+  iniciarHistorial();
+  iniciarAlertaTelefono();
   iniciarSecciones();
   iniciarGuardado();
   mostrarBarraSesion(nombre, "Costos cargados", token);
