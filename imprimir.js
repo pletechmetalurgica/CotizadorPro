@@ -47,6 +47,7 @@ const SERVICIO = {
   corte: "Corte Láser CNC",
   corte_plegado: "Corte y Plegado CNC",
   plegado: "Solo Plegado CNC",
+  corte_lineal: "Corte lineal (sin diseño)",
 };
 
 const IVA_TEXTO = {

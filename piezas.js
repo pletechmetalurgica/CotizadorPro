@@ -18,6 +18,7 @@ const ETIQUETA_SERVICIO = {
   corte: "Corte Láser CNC",
   corte_plegado: "Corte y Plegado CNC",
   plegado: "Solo Plegado CNC",
+  corte_lineal: "Corte lineal (sin diseño)",
 };
 
 export function iniciarPiezas() {
