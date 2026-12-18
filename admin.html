@@ -50,7 +50,11 @@
         <div class="filters">
           <label>Desde <input id="hist-desde" type="date" /></label>
           <label>Hasta <input id="hist-hasta" type="date" /></label>
-          <label>Vendedor <input id="hist-vendedor" type="text" /></label>
+          <label>Vendedor
+            <select id="f-vendedor">
+              <option value="">Todos</option>
+            </select>
+          </label>
           <label>Estado
             <select id="hist-estado">
               <option value="">Todos</option>
@@ -61,7 +65,7 @@
               <option value="anulado">Anulado</option>
             </select>
           </label>
-          <label>Cliente o CUIT <input id="hist-texto" type="text" /></label>
+          <label>Número, cliente, CUIT o teléfono <input id="f-texto" type="text" placeholder="Ej: MAR-0009, Juan, 30712345, 1164639977" /></label>
           <button class="primary" id="hist-buscar" type="button">Buscar</button>
         </div>
         <div id="contenido-historial"></div>

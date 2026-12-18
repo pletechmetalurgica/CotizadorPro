@@ -132,6 +132,7 @@ async function cargarParametros() {
 async function cargarVendedores() {
   try {
     vendedores = await api.adminVendedores(token);
+    actualizarFiltroVendedores();
     const filas = vendedores.map((fila, i) => `
       <tr>
         <td>${esc(fila.nombre)}</td>
@@ -146,6 +147,22 @@ async function cargarVendedores() {
       ["Nombre", "Usuario", "Prefijo", "Admin", "Activo", "Guardar", "Contraseña"],
       filas
     );
+  } catch (e) {
+    mostrarError(e);
+  }
+}
+
+function actualizarFiltroVendedores() {
+  $("f-vendedor").replaceChildren(
+    new Option("Todos", ""),
+    ...vendedores.map((vendedor) => new Option(vendedor.nombre, vendedor.nombre))
+  );
+}
+
+async function cargarOpcionesVendedores() {
+  try {
+    vendedores = await api.adminVendedores(token);
+    actualizarFiltroVendedores();
   } catch (e) {
     mostrarError(e);
   }
@@ -179,9 +196,10 @@ function filasHistorial(rows, lista) {
     const estado = dato(fila, "estado");
     return `<tr>
       <td>${esc(dato(fila, "folioTexto", "folio_texto", "folio"))}</td>
-      <td>${esc(fechaEsAr(dato(fila, "fecha", "creadoEn", "created_at")))}</td>
+      <td>${esc(fila.creado_at ? new Date(fila.creado_at).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" }) : "")}</td>
       <td>${esc(cliente)}</td>
       <td>${esc(cuit)}</td>
+      <td>${esc(dato(fila, "telefono") || "—")}</td>
       <td>${esc(vendedor)}</td>
       <td>${esc(dinero(dato(fila, "total")))}</td>
       <td><select data-action="cambiar-estado" data-lista="${lista}" data-index="${i}" data-id="${esc(id)}">${opcionesEstado(estado)}</select></td>
@@ -194,9 +212,9 @@ function filtrosHistorial() {
   return {
     desde: $("hist-desde").value,
     hasta: $("hist-hasta").value,
-    vendedor: $("hist-vendedor").value.trim(),
+    vendedor: $("f-vendedor").value,
     estado: $("hist-estado").value,
-    texto: $("hist-texto").value.trim(),
+    texto: $("f-texto").value.trim(),
   };
 }
 
@@ -204,7 +222,7 @@ function renderHistorial() {
   const filas = filasHistorial(historialRows, "historial");
   $("contenido-historial").innerHTML =
     '<button class="export" id="hist-exportar" type="button">Exportar CSV</button>' +
-    tabla(["Folio", "Fecha", "Cliente", "CUIT", "Vendedor", "Total", "Estado", "Detalle"], filas);
+    tabla(["Folio", "Fecha", "Cliente", "CUIT", "Teléfono", "Vendedor", "Total", "Estado", "Detalle"], filas);
 }
 
 async function buscarHistorial() {
@@ -370,7 +388,10 @@ function activarTabs() {
     pesos: cargarPesos,
     parametros: cargarParametros,
     vendedores: cargarVendedores,
-    historial: buscarHistorial,
+    historial: async () => {
+      await cargarOpcionesVendedores();
+      await buscarHistorial();
+    },
     ventas: cargarVentas,
     clientes: cargarClientes,
   };
@@ -416,6 +437,7 @@ async function iniciar() {
     return;
   }
   activarTabs();
+  await cargarOpcionesVendedores();
   await cargarPrecios();
 }
 
