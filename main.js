@@ -11,6 +11,7 @@ import { iniciarGuardado } from "./guardar.js";
 import { iniciarSecciones } from "./secciones.js";
 import { iniciarHistorial } from "./historial.js";
 import { iniciarAlertaTelefono } from "./alertas.js";
+import { iniciarDiseno } from "./diseno.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -29,6 +30,11 @@ async function iniciarApp(token, nombre) {
   }
 
   $("vendedor-nombre").value = nombre;
+  api.colaDiseno(token)
+    .then(() => { $("btn-diseno").hidden = false; })
+    .catch((e) => console.error("No se pudo verificar el acceso a la cola de diseño:", e));
+  fijarVencimiento();
+  $("fecha-entrega").value = fechaDentroDe(14);
   $("cuenta-cobro").replaceChildren(
     ...estado.cuentas.map((c) => new Option(c.titulo, c.clave))
   );
@@ -40,6 +46,7 @@ async function iniciarApp(token, nombre) {
   iniciarWhatsapp();
   iniciarImpresion();
   iniciarHistorial();
+  iniciarDiseno();
   iniciarAlertaTelefono();
   iniciarSecciones();
   iniciarGuardado();
@@ -77,6 +84,19 @@ function mostrarBarraSesion(nombre, mensaje, token = null) {
     });
     barra.appendChild(salir);
   }
+}
+
+function fechaDentroDe(dias) {
+  const d = new Date();
+  d.setDate(d.getDate() + dias);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const dia = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${dia}`;
+}
+
+function fijarVencimiento() {
+  $("fecha-vto").value = fechaDentroDe(7);
 }
 
 document.addEventListener("DOMContentLoaded", () => {

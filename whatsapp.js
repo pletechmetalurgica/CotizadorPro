@@ -31,7 +31,7 @@ const espesor = (mm) =>
 
 const PINTURA_CORTA = {
   ninguna: "cruda",
-  antioxido: "antióxido",
+  antioxido: "aerosol o rodillo",
   electrostatica: "electrostática",
 };
 

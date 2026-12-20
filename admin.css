@@ -236,3 +236,38 @@ td input[type="number"] {
     min-width: 720px;
   }
 }
+
+.grupo-precios {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  background: #fff;
+}
+
+.grupo-precios summary {
+  cursor: pointer;
+  padding: 12px 14px;
+  font-weight: bold;
+  font-size: 14px;
+  color: #0f172a;
+  background: #e2e8f0;
+  border-radius: 10px;
+  list-style: none;
+}
+
+.grupo-precios[open] summary {
+  border-radius: 10px 10px 0 0;
+}
+
+.grupo-precios summary::-webkit-details-marker {
+  display: none;
+}
+
+.grupo-precios summary::before {
+  content: "▸ ";
+  color: #087cf0;
+}
+
+.grupo-precios[open] summary::before {
+  content: "▾ ";
+}

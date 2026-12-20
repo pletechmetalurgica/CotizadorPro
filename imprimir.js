@@ -39,7 +39,7 @@ const fechaTexto = (iso) => {
 
 const PINTURA = {
   ninguna: "Chapa Cruda (Sin Pintura)",
-  antioxido: "Antióxido / Soplete",
+  antioxido: "Aerosol o rodillo",
   electrostatica: "Electrostática Polvo",
 };
 

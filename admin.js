@@ -16,6 +16,15 @@ const servicios = {
   corte: "Corte láser",
   corte_plegado: "Corte y plegado",
   plegado: "Solo plegado",
+  corte_lineal: "Corte lineal (sin diseño)",
+};
+
+const materiales = {
+  aluminio: "Aluminio",
+  galvanizado: "Chapa Galvanizada",
+  inoxidable: "Acero Inoxidable",
+  laminado: "Chapa Laminada",
+  semilla: "Chapa Semilla de Melón",
 };
 
 const origenes = {
@@ -62,23 +71,38 @@ function mostrarError(error) {
 async function cargarPrecios() {
   try {
     precios = await api.adminPrecios(token);
-    const filas = precios.map((fila, i) => `
-      <tr>
-        <td>${esc(dato(fila, "materialNombre", "material_nombre", "material"))}</td>
-        <td>${esc(dato(fila, "varianteNombre", "variante_nombre", "variante") === "unica"
-          ? "—"
-          : dato(fila, "varianteNombre", "variante_nombre", "variante"))}</td>
-        <td>${esc(servicios[fila.servicio] || fila.servicio)}</td>
-        <td>${esc(origenes[fila.origen] || fila.origen)}</td>
-        <td><input type="number" step="any" data-campo="precioKg" value="${esc(dato(fila, "precioKg", "precio_kg"))}" /></td>
-        <td><input type="checkbox" data-campo="pendiente" ${fila.pendiente ? "checked" : ""} /></td>
-        <td><input type="text" data-campo="nota" value="${esc(fila.nota)}" /></td>
-        <td><button class="save" type="button" data-action="guardar-precio" data-index="${i}">Guardar</button><span class="status" data-status></span></td>
-      </tr>`).join("");
-    $("contenido-precios").innerHTML = tabla(
-      ["Material", "Variante", "Servicio", "Origen", "Precio $/kg", "Pendiente", "Nota", "Guardar"],
-      filas
-    );
+
+    const grupos = new Map();
+    precios.forEach((fila, i) => {
+      const clave = `${fila.material}|${fila.variante}`;
+      if (!grupos.has(clave)) {
+        grupos.set(clave, { material: fila.material, variante: fila.variante, filas: [] });
+      }
+      grupos.get(clave).filas.push({ fila, i });
+    });
+
+    const bloques = [...grupos.values()].map((grupo) => {
+      const nombreMaterial = materiales[grupo.material] || grupo.material;
+      const sufijo = grupo.variante && grupo.variante !== "unica" ? ` · ${grupo.variante}` : "";
+
+      const filas = grupo.filas.map(({ fila, i }) => `
+        <tr>
+          <td>${esc(servicios[fila.servicio] || fila.servicio)}</td>
+          <td>${esc(origenes[fila.origen] || fila.origen)}</td>
+          <td><input type="number" step="any" data-campo="precioKg" value="${esc(dato(fila, "precioKg", "precio_kg"))}" /></td>
+          <td><input type="checkbox" data-campo="pendiente" ${fila.pendiente ? "checked" : ""} /></td>
+          <td><input type="text" data-campo="nota" value="${esc(fila.nota)}" /></td>
+          <td><button class="save" type="button" data-action="guardar-precio" data-index="${i}">Guardar</button><span class="status" data-status></span></td>
+        </tr>`).join("");
+
+      return `
+        <details class="grupo-precios">
+          <summary>${esc(nombreMaterial + sufijo)} <span class="cantidad">(${grupo.filas.length} precios)</span></summary>
+          ${tabla(["Servicio", "Origen", "Precio $/kg", "Pendiente", "Nota", "Guardar"], filas)}
+        </details>`;
+    }).join("");
+
+    $("contenido-precios").innerHTML = bloques;
   } catch (e) {
     mostrarError(e);
   }
@@ -87,23 +111,38 @@ async function cargarPrecios() {
 async function cargarPesos() {
   try {
     densidades = await api.adminDensidades(token);
-    const filas = densidades.map((fila, i) => {
-      const espesor = fila.espesorMm != null
-        ? `${Number(fila.espesorMm).toFixed(2).replace(".", ",")} mm`
-        : fila.codigo;
+
+    const grupos = new Map();
+    densidades.forEach((fila, i) => {
+      if (!grupos.has(fila.material)) grupos.set(fila.material, []);
+      grupos.get(fila.material).push({ fila, i });
+    });
+
+    const bloques = [...grupos.entries()].map(([material, lista]) => {
+      const nombre = materiales[material] || material;
+
+      const filas = lista.map(({ fila, i }) => {
+        const espesor = fila.espesorMm != null
+          ? `${Number(fila.espesorMm).toFixed(2).replace(".", ",")} mm`
+          : fila.codigo;
+        return `
+          <tr>
+            <td>${esc(fila.calibre ? `Calibre ${fila.calibre}` : "—")}</td>
+            <td>${esc(espesor)}</td>
+            <td><input type="number" step="any" data-campo="kgM2" value="${esc(dato(fila, "kgM2", "kg_m2"))}" /></td>
+            <td><input type="checkbox" data-campo="pendiente" ${fila.pendiente ? "checked" : ""} /></td>
+            <td><button class="save" type="button" data-action="guardar-peso" data-index="${i}">Guardar</button><span class="status" data-status></span></td>
+          </tr>`;
+      }).join("");
+
       return `
-        <tr>
-          <td>${esc(dato(fila, "materialNombre", "material_nombre", "material"))}</td>
-          <td>${esc(espesor)}</td>
-          <td><input type="number" step="any" data-campo="kgM2" value="${esc(dato(fila, "kgM2", "kg_m2"))}" /></td>
-          <td><input type="checkbox" data-campo="pendiente" ${fila.pendiente ? "checked" : ""} /></td>
-          <td><button class="save" type="button" data-action="guardar-peso" data-index="${i}">Guardar</button><span class="status" data-status></span></td>
-        </tr>`;
+        <details class="grupo-precios">
+          <summary>${esc(nombre)} <span class="cantidad">(${lista.length} espesores)</span></summary>
+          ${tabla(["Calibre", "Espesor", "kg/m²", "Pendiente", "Guardar"], filas)}
+        </details>`;
     }).join("");
-    $("contenido-pesos").innerHTML = tabla(
-      ["Material", "Espesor", "kg/m²", "Pendiente", "Guardar"],
-      filas
-    );
+
+    $("contenido-pesos").innerHTML = bloques;
   } catch (e) {
     mostrarError(e);
   }
@@ -157,6 +196,10 @@ function actualizarFiltroVendedores() {
     new Option("Todos", ""),
     ...vendedores.map((vendedor) => new Option(vendedor.nombre, vendedor.nombre))
   );
+  $("aud-vendedor").replaceChildren(
+    new Option("Todos", ""),
+    ...vendedores.map((v) => new Option(v.nombre, v.nombre))
+  );
 }
 
 async function cargarOpcionesVendedores() {
@@ -178,8 +221,17 @@ function piezaHtml(pieza) {
 }
 
 function opcionesEstado(estado) {
-  return ["pendiente", "en_proceso", "terminado", "vendido", "anulado"]
-    .map((opcion) => `<option value="${opcion}" ${estado === opcion ? "selected" : ""}>${opcion.replace("_", " ")}</option>`)
+  const opciones = [
+    ["pendiente", "pendiente"],
+    ["en_proceso", "en proceso"],
+    ["terminado", "terminado"],
+    ["vendido", "vendido"],
+    ["seña", "Pagó seña"],
+    ["pago_completo", "Pago completo"],
+    ["anulado", "anulado"],
+  ];
+  return opciones
+    .map(([valor, texto]) => `<option value="${valor}" ${estado === valor ? "selected" : ""}>${texto}</option>`)
     .join("");
 }
 
@@ -193,7 +245,7 @@ function filasHistorial(rows, lista) {
     const piezas = fila.datos?.piezas || [];
     const detalle = `<details><summary>Ver (${esc(piezas.length)})</summary><ul class="pieces">${piezas.map(piezaHtml).join("")}</ul></details>`;
     const id = dato(fila, "id");
-    const estado = dato(fila, "estado");
+    const estado = dato(fila, "estadoFlujo", "estado_flujo");
     return `<tr>
       <td>${esc(dato(fila, "folioTexto", "folio_texto", "folio"))}</td>
       <td>${esc(fila.creado_at ? new Date(fila.creado_at).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" }) : "")}</td>
@@ -202,6 +254,8 @@ function filasHistorial(rows, lista) {
       <td>${esc(dato(fila, "telefono") || "—")}</td>
       <td>${esc(vendedor)}</td>
       <td>${esc(dinero(dato(fila, "total")))}</td>
+      <td style="color:${Number(dato(fila, "pagado")) > 0 ? "#15803d" : "#64748b"}"><b>${dinero(dato(fila, "pagado"))}</b></td>
+      <td style="color:${Number(dato(fila, "saldo")) > 0 ? "#b91c1c" : "#15803d"}"><b>${dinero(Math.max(0, Number(dato(fila, "saldo"))))}</b></td>
       <td><select data-action="cambiar-estado" data-lista="${lista}" data-index="${i}" data-id="${esc(id)}">${opcionesEstado(estado)}</select></td>
       <td>${detalle}</td>
     </tr>`;
@@ -222,7 +276,7 @@ function renderHistorial() {
   const filas = filasHistorial(historialRows, "historial");
   $("contenido-historial").innerHTML =
     '<button class="export" id="hist-exportar" type="button">Exportar CSV</button>' +
-    tabla(["Folio", "Fecha", "Cliente", "CUIT", "Teléfono", "Vendedor", "Total", "Estado", "Detalle"], filas);
+    tabla(["Folio", "Fecha", "Cliente", "CUIT", "Teléfono", "Vendedor", "Total", "Pagado", "Saldo", "Estado", "Detalle"], filas);
 }
 
 async function buscarHistorial() {
@@ -266,15 +320,21 @@ async function cargarVentas() {
     '<h3>Resumen por vendedor</h3>' +
     tabla(["Vendedor", "Presupuestos", "Ventas", "Presupuestado", "Vendido"], filasResumen) +
     '<h3>Presupuestos vendidos</h3>' +
-    tabla(["Folio", "Fecha", "Cliente", "CUIT", "Vendedor", "Total", "Estado", "Detalle"], filasHistorial(ventasRows, "ventas"));
+    tabla(["Folio", "Fecha", "Cliente", "CUIT", "Vendedor", "Total", "Pagado", "Saldo", "Estado", "Detalle"], filasHistorial(ventasRows, "ventas"));
 }
 
 async function cargarClientes() {
+  const filtros = {
+    texto: $("cli-texto").value.trim(),
+    desde: $("cli-desde").value,
+    hasta: $("cli-hasta").value,
+  };
   try {
-    const clientes = await api.adminClientes(token);
+    const clientes = await api.adminClientes(token, filtros);
     const filas = clientes.map((fila) => `
       <tr>
-        <td>${esc(fila.cliente)}</td>
+        <td>${esc(fila.cliente || "Sin nombre")}</td>
+        <td>${esc(fila.folios)}</td>
         <td>${esc(fila.cuit)}</td>
         <td>${esc(fila.telefono)}</td>
         <td>${esc(fila.email)}</td>
@@ -285,12 +345,51 @@ async function cargarClientes() {
         <td>${esc(fechaEsAr(fila.ultimaActividad))}</td>
       </tr>`).join("");
     $("contenido-clientes").innerHTML = tabla(
-      ["Cliente", "CUIT", "Teléfono", "Email", "Presupuestos", "Ventas", "Total vendido", "Vendedores", "Última actividad"],
+      ["Cliente", "Presupuestos (N°)", "CUIT", "Teléfono", "Email", "Cant.", "Ventas", "Total vendido", "Vendedores", "Última actividad"],
       filas
     );
   } catch (e) {
     mostrarError(e);
   }
+}
+
+const TIPOS_AUDITORIA = {
+  creado: "Creado", editado: "Editado", estado: "Cambio de estado",
+  pago: "Pago", envio: "Envío", nota: "Nota",
+};
+
+async function cargarAuditoria() {
+  const f = {
+    desde: $("aud-desde").value,
+    hasta: $("aud-hasta").value,
+    vendedor: $("aud-vendedor").value,
+    tipo: $("aud-tipo").value,
+    texto: $("aud-texto").value.trim(),
+  };
+  try {
+    const filas = await api.adminAuditoria(token, f);
+    const cuerpo = filas.map((fila) => `
+      <tr>
+        <td>${esc(fechaHora(fila.creado_at))}</td>
+        <td>${esc(fila.folio_texto)}</td>
+        <td>${esc(fila.cliente || "—")}</td>
+        <td>${esc(fila.vendedor || "—")}</td>
+        <td>${esc(TIPOS_AUDITORIA[fila.tipo] || fila.tipo)}</td>
+        <td>${esc(fila.detalle || "")}</td>
+        <td>${esc(fila.nota || "")}</td>
+      </tr>`).join("");
+    $("contenido-auditoria").innerHTML = tabla(
+      ["Fecha y hora", "Folio", "Cliente", "Vendedor", "Acción", "Detalle", "Nota"],
+      cuerpo
+    );
+  } catch (e) {
+    mostrarError(e);
+  }
+}
+
+function fechaHora(valor) {
+  if (!valor) return "";
+  return new Date(valor).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" });
 }
 
 function exportarHistorial() {
@@ -374,8 +473,37 @@ async function manejarAccion(evento) {
     } else if (objetivo.dataset.action === "cambiar-estado") {
       const rows = objetivo.dataset.lista === "ventas" ? ventasRows : historialRows;
       const fila = rows[indice];
-      await api.adminCambiarEstado(token, fila.id, objetivo.value);
-      fila.estado = objetivo.value;
+      const anterior = fila.estado_flujo;
+      const estadoNuevo = objetivo.value;
+
+      const clave = prompt("Confirmá con tu contraseña de admin:");
+      if (!clave) {
+        objetivo.value = anterior;
+        return;
+      }
+
+      const nota = prompt("Nota para este cambio (opcional, la ve el admin en Auditoría):", "");
+      if (nota === null) {
+        objetivo.value = anterior;
+        return;
+      }
+      const pago = { password: clave, nota };
+      let estadoFinal = estadoNuevo;
+
+      if (estadoNuevo === "seña" || estadoNuevo === "pago_completo") {
+        const monto = Number(prompt(estadoNuevo === "seña" ? "Monto de la seña:" : "Monto pagado:"));
+        if (!(monto > 0)) {
+          objetivo.value = anterior;
+          return;
+        }
+        pago.estado = estadoNuevo;
+        pago.monto = monto;
+        pago.medio = prompt("Medio de pago (ej: transferencia, efectivo):", "transferencia") || "";
+        estadoFinal = "vendido";
+      }
+
+      await api.adminCambiarEstado(token, fila.id, estadoFinal, pago);
+      fila.estado_flujo = estadoFinal;
     }
   } catch (e) {
     mostrarError(e);
@@ -394,6 +522,7 @@ function activarTabs() {
     },
     ventas: cargarVentas,
     clientes: cargarClientes,
+    auditoria: cargarAuditoria,
   };
 
   document.querySelectorAll("[data-tab]").forEach((boton) => {
@@ -409,6 +538,11 @@ function activarTabs() {
   });
   $("hist-buscar").addEventListener("click", buscarHistorial);
   $("ventas-actualizar").addEventListener("click", cargarVentas);
+  $("cli-buscar").addEventListener("click", cargarClientes);
+  $("aud-buscar").addEventListener("click", cargarAuditoria);
+  $("cli-texto").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") cargarClientes();
+  });
   document.body.addEventListener("click", (evento) => {
     if (evento.target.closest("#hist-exportar")) exportarHistorial();
     else manejarAccion(evento);

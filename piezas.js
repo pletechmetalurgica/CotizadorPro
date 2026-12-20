@@ -10,7 +10,7 @@ const dinero = (n) => "$" + Math.round(Number(n) || 0).toLocaleString("es-AR");
 
 const ETIQUETA_PINTURA = {
   ninguna: "Chapa Cruda (Sin Pintura)",
-  antioxido: "Antióxido / Soplete",
+  antioxido: "Aerosol o rodillo",
   electrostatica: "Electrostática Polvo",
 };
 
@@ -49,9 +49,10 @@ function cargarVariantes() {
 }
 
 function etiquetaEspesor(e) {
-  const texto = e.espesorMm != null
+  const mm = e.espesorMm != null
     ? `${Number(e.espesorMm).toFixed(2).replace(".", ",")} mm`
     : e.codigo;
+  const texto = e.calibre ? `Calibre ${e.calibre} — ${mm}` : mm;
   return e.pendiente ? `${texto} ⚠` : texto;
 }
 

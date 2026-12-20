@@ -104,15 +104,30 @@ export const api = {
       p_vendedor: f.vendedor || null, p_estado: f.estado || null, p_texto: f.texto || null,
     }),
 
-  adminCambiarEstado: (token, id, estado) =>
-    rpc("admin_cambiar_estado", { p_token: token, p_id: id, p_estado: estado }),
+  adminCambiarEstado: (token, id, estado, pago = {}) =>
+    rpc("admin_cambiar_estado", {
+      p_token: token,
+      p_id: id,
+      p_estado: estado,
+      p_pago_estado: pago.estado ?? null,
+      p_pago_monto: pago.monto ?? null,
+      p_pago_medio: pago.medio ?? null,
+      p_password: pago.password ?? null,
+      p_nota: pago.nota ?? null,
+    }),
 
   adminResumenVentas: (token, f = {}) =>
     rpc("admin_resumen_ventas", {
       p_token: token, p_desde: f.desde || null, p_hasta: f.hasta || null,
     }),
 
-  adminClientes: (token) => rpc("admin_clientes", { p_token: token }),
+  adminClientes: (token, f = {}) =>
+    rpc("admin_clientes", {
+      p_token: token,
+      p_texto: f.texto || null,
+      p_desde: f.desde || null,
+      p_hasta: f.hasta || null,
+    }),
 
   listarVendedoresLogin: () => rpc("listar_vendedores_login", {}),
 
@@ -127,6 +142,7 @@ export const api = {
       p_pago_estado: pago.estado ?? null,
       p_pago_monto: pago.monto ?? null,
       p_pago_medio: pago.medio ?? null,
+      p_nota: pago.nota ?? null,
     }),
 
   buscarClienteTelefono: (token, telefono) =>
@@ -137,4 +153,21 @@ export const api = {
 
   detalleHistorial: (token, id) =>
     rpc("detalle_presupuesto", { p_token: token, p_id: id }),
+
+  adminAuditoria: (token, f = {}) =>
+    rpc("admin_auditoria", {
+      p_token: token,
+      p_desde: f.desde || null,
+      p_hasta: f.hasta || null,
+      p_vendedor: f.vendedor || null,
+      p_tipo: f.tipo || null,
+      p_texto: f.texto || null,
+    }),
+
+  colaDiseno: (token) => rpc("cola_diseno", { p_token: token }),
+
+  tomarDiseno: (token, id) => rpc("tomar_diseno", { p_token: token, p_id: id }),
+
+  disenoTerminado: (token, id, nota) =>
+    rpc("diseno_terminado", { p_token: token, p_id: id, p_nota: nota ?? null }),
 };

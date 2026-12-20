@@ -11,11 +11,12 @@
   <body>
     <div class="cotizador">
       <header class="header">
-        <div class="logo"><img src="img/logo.png" alt="Pletech" /></div>
+        <div class="logo"><img src="img/logo1.png" alt="Pletech" /></div>
         <div class="header-info">
           <div class="empresa">DAKEU S.R.L. | Feline Pastre 2135, Hurlingham</div>
           <div class="header-actions">
             <button class="btn blue" id="btn-historial" type="button" disabled>📋 Historial</button>
+            <button class="btn dark" id="btn-diseno" type="button" hidden>🎨 Diseño</button>
             <button class="btn gray" id="btn-limpiar" type="button">🧹 Limpiar</button>
             <a class="btn dark" id="btn-admin" href="admin.html" hidden>✏️ Editar tarifas</a>
           </div>
@@ -77,8 +78,14 @@
             <input id="vendedor-nombre" readonly />
           </div>
           <div class="cot-field">
-            <label for="fecha-vto">Vence el</label>
-            <input id="fecha-vto" type="date" />
+            <label for="fecha-vto">Vence el (7 días desde hoy)</label>
+            <input id="fecha-vto" type="date" disabled />
+          </div>
+        </div>
+        <div class="cot-row">
+          <div class="cot-field">
+            <label for="fecha-entrega">Fecha de entrega (14 días desde hoy)</label>
+            <input id="fecha-entrega" type="date" disabled />
           </div>
         </div>
         <div class="cot-row">
@@ -196,7 +203,7 @@
             <label for="p-pintura">Pintura / acabado</label>
             <select id="p-pintura">
               <option value="ninguna">Chapa cruda (sin pintura)</option>
-              <option value="antioxido">Antióxido / soplete</option>
+              <option value="antioxido">Aerosol o rodillo</option>
               <option value="electrostatica">Electrostática polvo</option>
             </select>
           </div>
@@ -282,7 +289,7 @@
         <h3>Descuento y ajuste</h3>
         <div class="cot-row">
           <div class="cot-field">
-            <label for="desc-valor">Descuento comercial</label>
+            <label for="desc-valor">Bonificación comercial</label>
             <input id="desc-valor" type="number" value="0" min="0" />
           </div>
           <div class="cot-field">
@@ -325,7 +332,7 @@
             <span>Palet <b id="res-palet">$0</b></span>
             <span>Envío <b id="res-envio">$0</b></span>
             <span>IVA <b id="res-iva">$0</b></span>
-            <span>Descuento <b id="res-desc">$0</b></span>
+            <span>Bonificación <b id="res-desc">$0</b></span>
             <span>Ajuste <b id="res-aj">$0</b></span>
             <span>TOTAL <b id="res-total">$0</b></span>
           </div>

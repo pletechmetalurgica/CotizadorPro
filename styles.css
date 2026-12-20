@@ -391,3 +391,23 @@ td {
     grid-template-columns: 1fr;
   }
 }
+
+/* Logo del encabezado: tamaño fijo, sin romper el diseño */
+.logo img {
+  height: 48px;
+  width: auto;
+  max-width: 100%;
+  display: block;
+}
+
+.fila {
+  padding: 6px 8px;
+  margin: 0 -8px;
+  border-radius: 6px;
+  transition: background 0.15s ease;
+}
+
+.fila:hover {
+  background: #dbeafe;
+  color: #1e3a8a;
+}

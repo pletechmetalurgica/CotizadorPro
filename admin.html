@@ -10,7 +10,7 @@
   <body>
     <main class="admin-page">
       <header class="admin-header">
-        <img src="img/logo.png" alt="Pletech" />
+        <img src="img/logo1.png" alt="Pletech" />
         <h1>Administración</h1>
         <a href="index.html">← Volver al cotizador</a>
       </header>
@@ -23,6 +23,7 @@
         <button class="tab" type="button" data-tab="historial">Historial</button>
         <button class="tab" type="button" data-tab="ventas">Ventas</button>
         <button class="tab" type="button" data-tab="clientes">Clientes</button>
+        <button class="tab" type="button" data-tab="auditoria">Auditoría</button>
       </nav>
 
       <section class="panel active" id="precios">
@@ -63,6 +64,9 @@
               <option value="terminado">Terminado</option>
               <option value="vendido">Vendido</option>
               <option value="anulado">Anulado</option>
+              <option value="con_sena">Con seña (pagó parte)</option>
+              <option value="saldo_pendiente">Saldo pendiente (vendidos que deben)</option>
+              <option value="pago_completo">Pago completo</option>
             </select>
           </label>
           <label>Número, cliente, CUIT o teléfono <input id="f-texto" type="text" placeholder="Ej: MAR-0009, Juan, 30712345, 1164639977" /></label>
@@ -83,7 +87,46 @@
 
       <section class="panel" id="clientes">
         <h2>Clientes</h2>
+        <div class="filtros">
+          <div>
+            <label for="cli-texto">Nombre, número, CUIT o teléfono</label>
+            <input id="cli-texto" placeholder="Ej: Juan, MAR-0009, 1164639977" />
+          </div>
+          <div>
+            <label for="cli-desde">Desde</label>
+            <input id="cli-desde" type="date" />
+          </div>
+          <div>
+            <label for="cli-hasta">Hasta</label>
+            <input id="cli-hasta" type="date" />
+          </div>
+          <button class="primary" id="cli-buscar" type="button">Buscar</button>
+        </div>
         <div id="contenido-clientes"></div>
+      </section>
+
+      <section class="panel" id="auditoria">
+        <h2>Auditoría</h2>
+        <div class="filtros">
+          <div><label for="aud-desde">Desde</label><input id="aud-desde" type="date" /></div>
+          <div><label for="aud-hasta">Hasta</label><input id="aud-hasta" type="date" /></div>
+          <div><label for="aud-vendedor">Vendedor</label><select id="aud-vendedor"></select></div>
+          <div>
+            <label for="aud-tipo">Tipo</label>
+            <select id="aud-tipo">
+              <option value="">Todos</option>
+              <option value="creado">Creado</option>
+              <option value="editado">Editado</option>
+              <option value="estado">Cambio de estado</option>
+              <option value="pago">Pago</option>
+              <option value="envio">Envío</option>
+              <option value="nota">Nota</option>
+            </select>
+          </div>
+          <div><label for="aud-texto">Folio, cliente, CUIT o nota</label><input id="aud-texto" /></div>
+          <button class="primary" id="aud-buscar" type="button">Buscar</button>
+        </div>
+        <div id="contenido-auditoria"></div>
       </section>
     </main>
     <script type="module" src="admin.js"></script>
